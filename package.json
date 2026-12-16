@@ -1,0 +1,16 @@
+{
+  "name": "carerhythm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CareRhythm Android app (Capacitor)",
+  "dependencies": {
+    "@capacitor/android": "latest",
+    "@capacitor/core": "latest",
+    "@capacitor/filesystem": "latest",
+    "@capacitor/local-notifications": "latest",
+    "@capacitor/share": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest"
+  }
+}

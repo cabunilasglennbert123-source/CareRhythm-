@@ -1,0 +1,59 @@
+CareRhythm - ANDROID APP (real app, alarm rings even when the app is closed)
+==========================================================================
+
+WHAT YOU NEED (one time, on your computer)
+ 1. Node.js (LTS)            https://nodejs.org
+ 2. Android Studio           https://developer.android.com/studio   (it installs the Android SDK + Java)
+ 3. Internet for the first setup (downloads the tools).
+
+STEP BY STEP
+ 1. Extract this folder (CareRhythm-Android). Open a terminal / Command Prompt INSIDE it.
+ 2. npm install
+ 3. npx cap add android
+ 4. node setup-android.js          (copies the alarm sounds + adds alarm permissions)
+ 5. npx cap sync android
+ 6. npx cap open android           (Android Studio opens; wait for Gradle sync to finish)
+ 7. Make the APK:  Build > Build Bundle(s) / APK(s) > Build APK(s)
+    Click "locate" when it finishes. The file is app-debug.apk
+ 8. Send app-debug.apk to the phone (USB, Drive, Messenger), open it and install.
+    (Allow "Install unknown apps" if the phone asks.)
+    Or plug the phone in (USB debugging on) and press the green Run button in Android Studio.
+
+FIRST OPEN ON THE PHONE (important, do all of these)
+ 1. Allow Notifications when asked.
+ 2. Set the phone volume up (Media + Ring/Notification volume).
+ 3. Settings > Apps > CareRhythm > Battery > choose "Unrestricted" (no battery optimization).
+    On Xiaomi / Oppo / Vivo / Realme / Infinix also allow "Autostart" and "Lock in recent apps".
+ 4. Make a test reminder 2 minutes ahead, close the app completely and lock the phone. It should ring.
+
+CHOOSING THE SOUND AND VIBRATION
+ - Open the app > Settings > Alarm. Pick one of 5 sounds (Classic beep, Ringing bell, Siren, Soft chime,
+   Digital beeps) and turn "Vibrate when the alarm rings" on or off. "Hear this sound" plays a preview.
+ - The choice is saved on that phone and also used by the phone alarm when the app is closed.
+
+HOW THE ALARM WORKS
+ - Each ring is a loud alarm sound that lasts 1 MINUTE. When it ends, a new ring starts right away,
+   again and again (up to 15 minutes for today and tomorrow), until you turn it off.
+ - To turn it off: tap the notification, the app opens with the big alarm screen, press "Stop alarm".
+   Buttons: Stop alarm / Snooze 10 min / Done. Stop or Done cancels all the next rings.
+ - Swiping the notification away only silences that one ring. The next ring still comes in a minute,
+   so open the app and press Stop alarm.
+ - If the app is open, the alarm screen sound loops without end until you press Stop alarm.
+ - Done (or marking it done on Today) cancels the rest of that day's rings.
+ - The phone plans 7 days ahead and renews every time you open the app. Open the app at least once a week.
+ - The app works 100% offline. Data stays on the phone.
+
+LIMITS (honest)
+ - It uses the phone's notification sound. If the phone is on Silent or Do Not Disturb, Android may mute it.
+   Allow CareRhythm in Do Not Disturb exceptions if needed.
+ - Some phone brands kill background apps. Step 3 above fixes most cases.
+ - Backup: Settings > Export backup opens the share sheet (save to Drive / Files / WhatsApp).
+ - Print report is not available inside the app.
+ - The APK is a "debug" APK, good for your project and your own phones.
+   For Google Play you need a signed release build (Build > Generate Signed Bundle / APK).
+
+CHANGING THE APP LATER
+ - Edit files inside the "www" folder, then run:  npx cap sync android   and build the APK again.
+ - Change the app icon: Android Studio > right-click res > New > Image Asset (use www/assets/icons/icon-512.png).
+
+IF npm SAYS THE NODE VERSION IS TOO OLD, install the newer Node LTS. The newest Capacitor may need a newer Android Studio too.

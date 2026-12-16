@@ -1,0 +1,25 @@
+<!doctype html><html lang="en" data-theme="dusk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CareRhythm</title><meta name="theme-color" content="#0f1535">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="assets/icons/icon-192.png"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CareRhythm"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{var h=new Date().getHours();document.documentElement.dataset.phase=h>=5&&h<8?'dawn':h>=8&&h<16?'day':h>=16&&h<19?'dusk':'night';var t=localStorage.getItem('cr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/carerhythm.css?v=17"></head>
+<body class="guest">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><div id="stars"></div></div>
+<div id="app"></div>
+<div id="sosHost"></div>
+<div class="modal" id="recoverModal" hidden><div class="modal-card"><h2>Forgot your PIN?</h2>
+<p class="muted">The PIN cannot be looked up or shown. To get back in, choose one:</p>
+<p><b>Restore a backup file.</b> Pick the .json file you exported earlier. Your data comes back and the PIN lock is turned off.</p>
+<p><b>Erase and start fresh.</b> Deletes everything on this phone. Without a backup file nothing can be recovered.</p>
+<p class="small muted" id="recoverInfo"></p>
+<div class="callrow"><label class="btn" style="cursor:pointer" for="lockImport">Restore from backup file</label><input id="lockImport" type="file" accept=".json,application/json" hidden><button class="btn danger" type="button" id="recoverErase">Erase and start fresh</button><button class="btn ghost" type="button" data-close>Cancel</button></div></div></div>
+<div class="modal" id="confirmModal" hidden><div class="modal-card"><h2 id="confirmTitle">Are you sure?</h2><p class="muted" id="confirmText"></p><div class="callrow"><button class="btn danger" type="button" id="confirmYes">Yes, continue</button><button class="btn ghost" type="button" data-close>Cancel</button></div></div></div>
+<div class="modal sess" id="sess" hidden><div class="modal-card sessCard"><h2 id="sTitle"></h2><div class="orbit"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="54"/><circle class="bar" id="sBar" cx="60" cy="60" r="54"/></svg><div class="core" id="sCore"></div><div class="sc"><b id="sCount">0</b></div></div>
+<div class="slabel" id="sLabel">Get ready</div><div class="muted" id="sMeta"></div><div class="callrow" style="justify-content:center"><button type="button" class="btn ghost" id="sPause">Pause</button><button type="button" class="btn danger" id="sStop">Stop</button></div></div></div>
+<div class="modal alarm" id="alarmModal" hidden role="alertdialog" aria-labelledby="alarmT"><div class="modal-card alarmCard"><div class="alarmbell" aria-hidden="true">&#128276;</div><h2 id="alarmT">Reminder due now</h2><div id="alarmList"></div><div class="callrow" style="justify-content:center"><button type="button" class="btn danger bigstop" id="alarmStop">Stop alarm</button><button type="button" class="btn ghost" id="alarmSnooze">Snooze 10 min</button></div></div></div>
+<div id="toasts" aria-live="polite"></div><canvas id="confetti" aria-hidden="true"></canvas>
+<noscript><p style="padding:24px;color:#ecebff">CareRhythm needs JavaScript to run.</p></noscript>
+<script src="assets/native.js?v=3"></script>
+<script src="assets/carerhythm.js?v=16"></script>
+<script>if("serviceWorker"in navigator&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body></html>
