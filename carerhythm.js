@@ -152,7 +152,7 @@
   function notify(title, body) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     try {
-      if (navigator.serviceWorker && navigator.serviceWorker.ready) { navigator.serviceWorker.ready.then(r => r.showNotification(title, { body, icon: 'assets/icons/icon-192.png' })).catch(() => { try { new Notification(title, { body }); } catch (x) {} }); return; }
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) { navigator.serviceWorker.ready.then(r => r.showNotification(title, { body, icon: 'icon-192.png' })).catch(() => { try { new Notification(title, { body }); } catch (x) {} }); return; }
       new Notification(title, { body });
     } catch (x) {}
   }
@@ -696,7 +696,7 @@ ${on ? `<form data-form="pin-change"><h3>Change PIN</h3>${pinInput('pcur', 'Curr
   function alarmNotify() {
     if (!('Notification' in window) || Notification.permission !== 'granted' || !ringing.size) return;
     const list = [...ringing.values()], body = unlocked() ? list.map(r => r.title).join(', ') : 'A care reminder is due.';
-    try { navigator.serviceWorker.ready.then(reg => reg.showNotification('CareRhythm ALARM', { body, tag: 'cr-alarm', renotify: true, requireInteraction: true, vibrate: [400, 150, 400, 150, 400], icon: 'assets/icons/icon-192.png' })).catch(() => {}); } catch (x) {}
+    try { navigator.serviceWorker.ready.then(reg => reg.showNotification('CareRhythm ALARM', { body, tag: 'cr-alarm', renotify: true, requireInteraction: true, vibrate: [400, 150, 400, 150, 400], icon: 'icon-192.png' })).catch(() => {}); } catch (x) {}
   }
   function alarmRender() {
     const m = $('#alarmModal'), box = $('#alarmList'); if (!m || !box) return;

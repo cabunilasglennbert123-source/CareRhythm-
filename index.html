@@ -1,8 +1,8 @@
 <!doctype html><html lang="en" data-theme="dusk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CareRhythm</title><meta name="theme-color" content="#0f1535">
-<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="assets/icons/icon-192.png"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CareRhythm"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CareRhythm"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>try{var h=new Date().getHours();document.documentElement.dataset.phase=h>=5&&h<8?'dawn':h>=8&&h<16?'day':h>=16&&h<19?'dusk':'night';var t=localStorage.getItem('cr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="assets/carerhythm.css?v=17"></head>
+<link rel="stylesheet" href="carerhythm.css?v=17"></head>
 <body class="guest">
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><div id="stars"></div></div>
 <div id="app"></div>
@@ -19,7 +19,7 @@
 <div class="modal alarm" id="alarmModal" hidden role="alertdialog" aria-labelledby="alarmT"><div class="modal-card alarmCard"><div class="alarmbell" aria-hidden="true">&#128276;</div><h2 id="alarmT">Reminder due now</h2><div id="alarmList"></div><div class="callrow" style="justify-content:center"><button type="button" class="btn danger bigstop" id="alarmStop">Stop alarm</button><button type="button" class="btn ghost" id="alarmSnooze">Snooze 10 min</button></div></div></div>
 <div id="toasts" aria-live="polite"></div><canvas id="confetti" aria-hidden="true"></canvas>
 <noscript><p style="padding:24px;color:#ecebff">CareRhythm needs JavaScript to run.</p></noscript>
-<script src="assets/native.js?v=3"></script>
-<script src="assets/carerhythm.js?v=16"></script>
+<script src="native.js?v=3"></script>
+<script src="carerhythm.js?v=16"></script>
 <script>if("serviceWorker"in navigator&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body></html>
