@@ -26,8 +26,9 @@ jobs:
         run: |
           mkdir www
           rsync -a --exclude='.git' --exclude='.github' --exclude='www' \
-            --exclude='node_modules' --exclude='*.txt' \
-            --exclude='capacitor.config.json' ./ www/
+            --exclude='node_modules' --exclude='*.txt' --exclude='*.wav' \
+            --exclude='setup-android.js' --exclude='package.json' \
+            --exclude='package-lock.json' --exclude='capacitor.config.json' ./ www/
           rm -f capacitor.config.json
 
       - name: Set up Capacitor and Android
@@ -37,26 +38,57 @@ jobs:
           npx cap init CareRhythm com.carerhythm.app --web-dir=www
           npx cap add android
 
-      - name: Add alarm sounds and permissions
+      - name: Alarm sounds, permissions and app icon
         run: |
           mkdir -p resources
           cp alarm_*.wav resources/
           node setup-android.js
+          RES=android/app/src/main/res
+          if command -v magick >/dev/null 2>&1; then IM=magick; else IM=convert; fi
+          for d in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
+            IFS=: read dpi legacy adaptive <<< "$d"
+            $IM icon-512.png -resize ${legacy}x${legacy} $RES/mipmap-$dpi/ic_launcher.png
+            $IM icon-512.png -resize ${legacy}x${legacy} $RES/mipmap-$dpi/ic_launcher_round.png
+            $IM icon-maskable-512.png -resize ${adaptive}x${adaptive} $RES/mipmap-$dpi/ic_launcher_foreground.png
+          done
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0E2A4A</color>\n</resources>\n' > $RES/values/ic_launcher_background.xml
           npx cap sync android
 
-      - name: Build APK
+      - name: Set version
         run: |
+          VN="${GITHUB_REF_NAME#v}"
+          case "$VN" in [0-9]*) ;; *) VN="1.0.0" ;; esac
+          sed -i "s/versionCode [0-9]*/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]*\"/versionName \"$VN\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
+      - name: Build APK
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p out
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          if [ -n "$KEYSTORE_B64" ]; then
+            ./gradlew assembleRelease
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias carerhythm \
+              --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
+              --out ../out/CareRhythm.apk "$RUNNER_TEMP/aligned.apk"
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../out/CareRhythm.apk
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: CareRhythm-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: out/CareRhythm.apk
 
       - name: Publish to Releases
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: out/CareRhythm.apk
