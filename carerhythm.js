@@ -357,7 +357,7 @@ ${low.length ? `<div class="card rv" style="--i:8"><h3>Refill soon</h3>${low.map
 <form data-form="reminder">${edit ? `<input type="hidden" name="id" value="${edit.id}">` : ''}
 <div class="form-row"><label>Type</label><div class="seg">${['Medicine', 'Exercise', 'Care'].map(t => `<label class="t-${t}"><input type="radio" name="type" value="${t}" ${(edit ? edit.type : 'Medicine') === t ? 'checked' : ''}><span>${icon(TYPE_ICON[t])}${t}</span></label>`).join('')}</div></div>
 <div class="form-row"><label for="title">Task title</label><input id="title" name="title" value="${e(edit ? edit.title : '')}" placeholder="e.g. Blood thinner, 1 tablet" required></div>
-<div class="row2"><div class="form-row"><label for="time">Time</label><input id="time" type="time" name="time" value="${e(edit ? edit.time : '08:00')}" required></div></div>
+<div class="row2"><div class="form-row"><label for="time">Time</label><input id="time" type="time" name="time" value="${e(edit ? edit.time : '')}" required></div></div>
 <div class="medbox" id="medbox"><div class="row2"><div class="form-row"><label for="dose">Dose</label><input id="dose" name="dose" value="${e(edit ? edit.dose || '' : '')}" placeholder="e.g. 5 mg"></div>
 <div class="form-row"><label for="pills_per_dose">Pills per dose</label><input id="pills_per_dose" type="number" name="pills_per_dose" min="1" max="20" value="${edit ? edit.per || 1 : 1}"></div></div>
 <div class="form-row"><label for="pills_left">Pills left in the box (optional)</label><input id="pills_left" type="number" name="pills_left" min="0" value="${edit && edit.pills_left != null ? edit.pills_left : ''}" placeholder="We will warn you before it runs out"></div></div>

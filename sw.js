@@ -1,9 +1,9 @@
 /* CareRhythm service worker: makes the whole app work with no internet.
    All app files are saved on the phone on the first visit. All care data stays on the device (localStorage). */
-const CACHE = 'carerhythm-offline-v16';
+const CACHE = 'carerhythm-offline-v17';
 const FONTS = 'carerhythm-fonts-v1';
-const FILES = ['./', 'index.html', 'manifest.json', 'carerhythm.css?v=17', 'carerhythm.js?v=16',
-  'native.js?v=3', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const FILES = ['./', 'index.html', 'manifest.json', 'carerhythm.css?v=17', 'carerhythm.js?v=17',
+  'native.js?v=3', 'validate.js?v=1', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
