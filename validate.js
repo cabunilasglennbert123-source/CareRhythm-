@@ -26,6 +26,7 @@
     return !!r && r.value === 'Medicine';
   }
 
+  /* runs before the app's own submit handler; if something is wrong, the form is not saved */
   document.addEventListener('submit', function (ev) {
     var f = ev.target;
     if (!f || !f.dataset || f.dataset.form !== 'reminder') return;
@@ -53,8 +54,22 @@
     }
   }, true);
 
+  /* clear the error as soon as the person edits the field again */
   document.addEventListener('input', function (ev) {
     var x = ev.target;
     if (x && x.setCustomValidity) x.setCustomValidity('');
   }, true);
+
+  /* the example text in "Task title" follows the chosen type */
+  var EXAMPLES = {
+    Medicine: 'e.g. Blood thinner, 1 tablet',
+    Exercise: 'e.g. Morning walk, 15 minutes',
+    Care: 'e.g. Check blood pressure'
+  };
+  document.addEventListener('change', function (ev) {
+    var r = ev.target;
+    if (!r || r.name !== 'type' || !EXAMPLES[r.value]) return;
+    var ti = document.getElementById('title');
+    if (ti) ti.placeholder = EXAMPLES[r.value];
+  });
 })();
