@@ -454,7 +454,7 @@ ${logs.map(l => { const bi = bpInfo(l.sys, l.dia); return `<tr><td data-label="D
     D.logs.forEach(l => { if (l.date >= from30) { const r = D.reminders.find(x => x.id === l.rid); if (r) dn30[r.type]++; } });
     const S = Object.values(sch).reduce((a, b) => a + b, 0); let Dn = 0; Object.keys(sch).forEach(k => Dn += Math.min(dn30[k], sch[k])); const rate = S ? Math.round(Dn / S * 100) : 0;
     const allN = D.logs.length, [cur, best] = streaks(), pf = profile();
-    const html = `<div class="hero rv" style="--i:0;grid-template-columns:1fr auto"><div><h1>Care history</h1><p>How consistently the routine has been followed${pf.patient_name ? ' for ' + e(pf.patient_name) : ''}.</p><button class="btn ghost" type="button" onclick="window.print()">${icon('print')}Print report for the doctor</button></div>
+    const html = `<div class="hero rv" style="--i:0;grid-template-columns:1fr auto"><div><h1>Care history</h1><p>How consistently the routine has been followed${pf.patient_name ? ' for ' + e(pf.patient_name) : ''}.</p></div>
 <div class="ringbox" data-pct="${rate}"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fe0b5"/><stop offset="1" stop-color="#5cc8ff"/></linearGradient></defs><circle class="trk" cx="60" cy="60" r="52"/><circle class="bar" cx="60" cy="60" r="52"/></svg><div class="ringmid"><b><span data-count="${rate}">0</span>%</b><span>last 30 days</span></div></div></div>
 <div class="grid" style="margin-bottom:18px"><div class="card stat flame tilt rv" style="--i:1"><div class="bub">${icon('flame')}</div><div><div class="num" data-count="${cur}">0</div><div class="lbl">Current streak in days</div></div></div>
 <div class="card stat tilt rv" style="--i:2"><div class="bub">${icon('heart')}</div><div><div class="num" data-count="${best}">0</div><div class="lbl">Best streak in days</div></div></div>
@@ -509,11 +509,6 @@ ${on ? `<form data-form="pin-change"><h3>Change PIN</h3>${pinInput('pcur', 'Curr
 <div class="form-row"><label for="alarmSound">Alarm sound</label><select id="alarmSound">${Object.keys(SOUNDS).map(k => `<option value="${k}"${k === alarmSound() ? ' selected' : ''}>${SOUNDS[k].label}</option>`).join('')}</select></div>
 <label class="chkrow" for="alarmVib"><input type="checkbox" id="alarmVib"${alarmVib() ? ' checked' : ''}> Vibrate when the alarm rings</label>
 <div class="callrow" style="margin:0"><button type="button" data-preview-alarm>${icon('bell')}Hear this sound</button><button type="button" class="ghost" data-test-alarm>${icon('bell')}Test alarm</button></div></div>
-<div class="card rv" style="--i:3"><h2>Print report</h2>
-<p class="muted small">Prints all saved care data on paper or saves it as a PDF: profile, medicines and doses taken, health log, visits and exercise. Useful for doctor visits and reports.</p>
-<div class="form-row"><label for="rptRange">Period</label><select id="rptRange"><option value="0">All data</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>
-<div class="callrow" style="margin:0"><button type="button" data-print-report>${icon('print')}Print report</button></div>
-<p class="small muted" style="margin:12px 0 0">In the print window choose your printer, or choose "Save as PDF".</p></div>
 <div class="card rv" style="--i:4"><h2>Backup</h2>
 <p class="muted small">All data lives only on this phone. If the browser data is cleared or the phone is replaced, it is gone. Export a backup file now and then, and import it on the new phone.</p>
 <p class="small" style="font-weight:700;margin:0 0 12px">${e(lastBackupLabel(false))}</p>
