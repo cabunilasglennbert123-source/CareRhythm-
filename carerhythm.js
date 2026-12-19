@@ -690,14 +690,15 @@ ${on ? `<form data-form="pin-change"><h3>Change PIN</h3>${pinInput('pcur', 'Curr
   }
   function alarmNotify() {
     if (!('Notification' in window) || Notification.permission !== 'granted' || !ringing.size) return;
-    const list = [...ringing.values()], body = unlocked() ? list.map(r => r.title).join(', ') : 'A care reminder is due.';
+    const list = [...ringing.values()], body = unlocked() ? list.map(r => r.title + (r.type === 'Medicine' ? ' (take ' + Math.max(1, +r.per || 1) + ' pill' + (Math.max(1, +r.per || 1) > 1 ? 's' : '') + ')' : '')).join(', ') : 'A care reminder is due.';
     try { navigator.serviceWorker.ready.then(reg => reg.showNotification('CareRhythm ALARM', { body, tag: 'cr-alarm', renotify: true, requireInteraction: true, vibrate: [400, 150, 400, 150, 400], icon: 'icon-192.png' })).catch(() => {}); } catch (x) {}
   }
+  function dueLine(r) { if (r.type !== 'Medicine') return e(r.type || ''); const k = Math.max(1, +r.per || 1); return 'Take ' + k + ' pill' + (k > 1 ? 's' : '') + (r.dose ? ' (' + e(r.dose) + ')' : ''); }
   function alarmRender() {
     const m = $('#alarmModal'), box = $('#alarmList'); if (!m || !box) return;
     const ok = unlocked();
     box.innerHTML = [...ringing.values()].map(r => ok
-      ? `<div class="alrow"><div><b>${e(r.title)}</b><span class="muted small">${e(r.type || '')}${r.dose ? ' · ' + e(r.dose) : ''} · ${e(r.time)}</span></div><button type="button" class="btn sm" data-alarm-done="${r.id}">Done</button></div>`
+      ? `<div class="alrow"><div><b>${e(r.title)}</b><span class="small" style="font-weight:700;color:var(--ink)">${dueLine(r)} · ${time12(r.time)}</span></div><button type="button" class="btn sm" data-alarm-done="${r.id}">Done</button></div>`
       : `<div class="alrow"><div><b>A care reminder is due</b><span class="muted small">Unlock the app to see which one.</span></div></div>`).join('');
     m.hidden = !ringing.size;
   }

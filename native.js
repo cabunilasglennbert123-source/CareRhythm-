@@ -14,6 +14,10 @@
   var pad = function (n) { return String(n).padStart(2, '0'); };
   var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   var timer = null, busy = false, again = false;
+  /* wording for an alarm: Medicine shows how many pills; other types show the type */
+  function pills(r) { var k = Math.max(1, +r.per || 1); return k + ' pill' + (k > 1 ? 's' : ''); }
+  function dueTitle(r) { return r.type === 'Medicine' ? ('Take ' + pills(r) + ': ' + r.title) : (r.title + ' is due now'); }
+  function dueBody(r) { return (r.type || 'Reminder') + (r.dose ? ' - ' + r.dose : '') + '. Tap to open, then press Stop alarm.'; }
 
   function readData() { try { var j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return j; } catch (x) {} return { reminders: [], logs: [] }; }
   function hasPin() { try { return !!localStorage.getItem(PINKEY); } catch (x) { return false; } }
@@ -55,8 +59,8 @@
       }
       list.sort(function (a, b) { return a.at - b. at; });
       var items = list.slice(0, MAXN).map(function (x) {
-        return { id: x.id, title: priv ? 'CareRhythm: reminder due' : (x.r.title + ' is due now'),
-          body: priv ? 'Open the app to see it.' : ((x.r.type || 'Reminder') + (x.r.dose ? ' - ' + x.r.dose : '') + '. Tap to open, then press Stop alarm to turn it off.'),
+        return { id: x.id, title: priv ? 'CareRhythm: reminder due' : dueTitle(x.r),
+          body: priv ? 'Open the app to see it.' : dueBody(x.r),
           schedule: { at: x.at, allowWhileIdle: true }, channelId: P.ch, sound: P.file, autoCancel: true, extra: { rid: x.r.id } };
       });
       if (items.length) await LN.schedule({ notifications: items });
@@ -92,7 +96,7 @@
   window.crCancelFollow = function (rid) { return cancelToday(rid, 1); };
   window.crSnooze = function (r) {
     var hide = hasPin(), P = prefs();
-    ensureChannel(P).then(function () { return LN.schedule({ notifications: [{ id: r.id * BASE + SNOOZE, title: hide ? 'CareRhythm: reminder due' : (r.title + ' (snoozed)'), body: hide ? 'Open the app to see it.' : 'Tap to open, then press Stop alarm.',
+    ensureChannel(P).then(function () { return LN.schedule({ notifications: [{ id: r.id * BASE + SNOOZE, title: hide ? 'CareRhythm: reminder due' : (dueTitle(r) + ' (snoozed)'), body: hide ? 'Open the app to see it.' : dueBody(r),
       schedule: { at: new Date(Date.now() + 600000), allowWhileIdle: true }, channelId: P.ch, sound: P.file, extra: { rid: r.id } }] }); }).catch(function () {});
   };
   window.crNativeEnable = async function () { try { var p = await LN.requestPermissions(); syncSoon(); return p.display === 'granted'; } catch (x) { return false; } };
@@ -101,6 +105,31 @@
     var w = await FS.writeFile({ path: name, data: json, directory: 'CACHE', encoding: 'utf8' });
     await SH.share({ title: 'CareRhythm backup', url: w.uri, dialogTitle: 'Save your backup file' });
   };
+
+  /* Settings > Alarm: a real phone notification in 15 seconds, to test permission, sound and vibration */
+  async function testNative(btn, label) {
+    var P = prefs();
+    try {
+      var perm = await LN.checkPermissions();
+      if (perm.display !== 'granted') perm = await LN.requestPermissions();
+      if (perm.display !== 'granted') { btn.textContent = 'Blocked. Phone Settings > Apps > CareRhythm > Notifications > Allow.'; return; }
+      try { var ex = await LN.checkExactNotificationSetting(); if (ex && ex.exact_alarm && ex.exact_alarm !== 'granted') await LN.changeExactNotificationSetting(); } catch (e) {}
+      await ensureChannel(P);
+      await LN.schedule({ notifications: [{ id: 1999999900, title: 'Take 2 pills: Test medicine', body: 'Medicine - 5 mg. This is only a test.',
+        schedule: { at: new Date(Date.now() + 15000), allowWhileIdle: true }, channelId: P.ch, sound: P.file, autoCancel: true, extra: { test: 1 } }] });
+      btn.textContent = 'Sent. Lock the phone and wait 15 seconds.';
+    } catch (e) { btn.textContent = 'Could not schedule: ' + (e && e.message ? e.message : e); }
+    setTimeout(function () { btn.textContent = label; }, 20000);
+  }
+  function addTestButton() {
+    var t = document.querySelector('[data-test-alarm]');
+    if (!t || document.querySelector('[data-test-native]')) return;
+    var label = 'Test phone notification (15 sec)', b = document.createElement('button');
+    b.type = 'button'; b.className = 'ghost'; b.setAttribute('data-test-native', '1'); b.textContent = label;
+    b.addEventListener('click', function () { testNative(b, label); });
+    t.parentNode.appendChild(b);
+  }
+  try { new MutationObserver(addTestButton).observe(document.documentElement, { childList: true, subtree: true }); addTestButton(); } catch (e) {}
 
   LN.addListener('localNotificationActionPerformed', function (ev) {
     var x = ev && ev.notification && ev.notification.extra; if (x && x.rid != null && window.crRing) window.crRing(x.rid);
