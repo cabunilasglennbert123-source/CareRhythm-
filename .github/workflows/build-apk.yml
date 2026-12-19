@@ -40,6 +40,8 @@ jobs:
 
       - name: Alarm sounds, permissions and app icon
         run: |
+          sudo apt-get update -y
+          sudo apt-get install -y imagemagick
           mkdir -p resources
           cp alarm_*.wav resources/
           node setup-android.js
