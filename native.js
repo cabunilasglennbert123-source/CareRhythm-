@@ -10,7 +10,7 @@
   function prefs() { var s = 'classic', v = true; try { var x = localStorage.getItem('cr-alarm-sound'); if (FILES[x]) s = x; v = localStorage.getItem('cr-alarm-vib') !== '0'; } catch (e) {} return { s: s, v: v, ch: 'cr-' + s + (v ? '-vib' : '-novib'), file: FILES[s] }; }
   /* Each ring is a 60-second alarm sound. A new ring starts every minute, so it keeps ringing until the person
      opens the app and presses Stop alarm (or Done). Today and tomorrow get 15 rings, later days get 3. */
-  var LONG = 15, SHORT = 3, LONGDAYS = 2, DAYS = 7, MAXN = 450, BASE = 10000, SNOOZE = 9900;
+  var LONG = 15, SHORT = 3, LONGDAYS = 2, DAYS = 7, MAXN = 450, BASE = 10000, SNOOZE = 9900, VBASE = 1500000000;
   var pad = function (n) { return String(n).padStart(2, '0'); };
   var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   var timer = null, busy = false, again = false;
@@ -26,6 +26,11 @@
   async function ensureChannel(p) {
     try { await LN.createChannel({ id: p.ch, name: 'CareRhythm alarm (' + p.s + (p.v ? ', vibrate' : ', no vibration') + ')', description: 'Medicine and care reminder alarm', importance: 5, visibility: 1, sound: p.file, vibration: p.v, lights: true }); } catch (e) {}
   }
+  /* check-up reminders use a normal notification channel: the phone's own notification sound, no repeating alarm */
+  async function ensureVisitChannel() {
+    try { await LN.createChannel({ id: 'cr-visit', name: 'CareRhythm check-up reminders', description: 'Check-up and appointment reminders', importance: 4, visibility: 1, vibration: true, lights: true }); } catch (e) {}
+  }
+  function time12(d) { var h = d.getHours(); return (h % 12 || 12) + ':' + pad(d.getMinutes()) + ' ' + (h < 12 ? 'AM' : 'PM'); }
   async function sync() {
     if (busy) { again = true; return; } busy = true;
     try {
@@ -55,6 +60,22 @@
           schedule: { at: x.at, allowWhileIdle: true }, channelId: P.ch, sound: P.file, autoCancel: true, extra: { rid: x.r.id } };
       });
       if (items.length) await LN.schedule({ notifications: items });
+      /* check-ups: a notification one day before and one hour before */
+      try {
+        var vis = [], appts = (D.appts || []).filter(function (x) { var w = new Date(x.at).getTime(); return !isNaN(w) && w > now; })
+          .sort(function (x, y) { return new Date(x.at) - new Date(y.at); }).slice(0, 20);
+        appts.forEach(function (ap) {
+          var when = new Date(ap.at);
+          [[86400000, 'tomorrow'], [3600000, 'in 1 hour']].forEach(function (k, j) {
+            var at = when.getTime() - k[0]; if (at <= now + 2000) return;
+            vis.push({ id: VBASE + ap.id * 100 + (j + 1) * 10,
+              title: priv ? 'CareRhythm: check-up reminder' : ('Check-up ' + k[1] + ': ' + ap.title),
+              body: priv ? 'Open the app to see it.' : (time12(when) + (ap.doctor ? ' with ' + ap.doctor : '') + (ap.place ? ' at ' + ap.place : '')),
+              schedule: { at: new Date(at), allowWhileIdle: true }, channelId: 'cr-visit', autoCancel: true, extra: { appt: ap.id } });
+          });
+        });
+        if (vis.length) { await ensureVisitChannel(); await LN.schedule({ notifications: vis }); }
+      } catch (e) { /* ignore */ }
     } catch (x) { /* ignore */ }
     busy = false; if (again) { again = false; sync(); }
   }
@@ -82,7 +103,7 @@
   };
 
   LN.addListener('localNotificationActionPerformed', function (ev) {
-    var x = ev && ev.notification && ev.notification.extra; if (x && window.crRing) window.crRing(x.rid);
+    var x = ev && ev.notification && ev.notification.extra; if (x && x.rid != null && window.crRing) window.crRing(x.rid);
   });
   setup().then(sync);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) syncSoon(); });
