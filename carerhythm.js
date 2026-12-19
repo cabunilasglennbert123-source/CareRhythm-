@@ -315,7 +315,7 @@
     const low = activeRems().filter(r => r.type === 'Medicine' && r.pills_left != null && Math.floor(r.pills_left / Math.max(1, r.per)) <= 5);
     const appt = D.appts.filter(a => new Date(a.at).getTime() >= Date.now()).sort((a, b) => a.at.localeCompare(b.at))[0];
     const bp = D.health.filter(h => h.sys).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)[0], bi = bp ? bpInfo(bp.sys, bp.dia) : null;
-    const exMin = Math.round(D.exercise.filter(x => x.date >= ymd(addDays(today0(), -6))).reduce((s, x) => s + x.seconds, 0) / 60);
+    const exMin = Math.ceil(D.exercise.filter(x => x.date >= ymd(addDays(today0(), -6))).reduce((s, x) => s + x.seconds, 0) / 60);
     const first = cgName().split(' ')[0];
     const taskHTML = r => { const dn = isDone(r.id, t); return `<div class="task t-${e(r.type)}${dn ? ' done' : ''}" data-id="${r.id}" data-time="${e(r.time)}" data-title="${e(r.title)}" data-type="${e(r.type)}">
 <div class="tb">${icon(TYPE_ICON[r.type])}</div><div class="tx"><h3>${e(r.title)}</h3><div class="meta"><span class="tm">${time12(r.time)}</span><span class="pill">${e(r.type)}</span>${r.dose ? `<span>${e(r.dose)}</span>` : ''}${r.pills_left != null ? `<span class="stk${r.pills_left <= r.per * 5 ? ' lowstk' : ''}">${icon('box')}<b>${r.pills_left}</b> left</span>` : ''}${r.details ? `<span>${e(r.details)}</span>` : ''}</div></div>
@@ -388,7 +388,7 @@ ${rows.map(r => `<div class="task rem t-${e(r.type)}${r.active ? '' : ' done'}" 
   PAGES.exercise = () => {
     const by = {}; D.exercise.forEach(x => { if (x.date >= ymd(addDays(today0(), -6))) by[x.date] = (by[x.date] || 0) + x.seconds; });
     const mx = Math.max(60, ...Object.values(by)), week = [];
-    for (let i = 6; i >= 0; i--) { const d = addDays(today0(), -i), s = by[ymd(d)] || 0; week.push({ l: wk(d), m: Math.round(s / 60), h: Math.max(3, Math.round(s / mx * 100)), t: i === 0 }); }
+    for (let i = 6; i >= 0; i--) { const d = addDays(today0(), -i), s = by[ymd(d)] || 0; week.push({ l: wk(d), m: Math.ceil(s / 60), h: Math.max(3, Math.round(s / mx * 100)), t: i === 0 }); }
     const html = `<div class="hero rv" style="--i:0;grid-template-columns:1fr"><div class="herotxt"><h1>Guided exercise</h1><p>Pick a gentle routine and follow the breathing circle. Only do exercises the therapist or doctor has approved, and stop if there is pain, dizziness or shortness of breath.</p></div></div>
 <div class="split"><div class="grid" id="exApp">${ROUTINES.map((r, i) => `<div class="card rt tilt rv t-Exercise" style="--i:${i + 1}"><div class="tb">${icon(r.i)}</div><h3>${e(r.n)}</h3><p class="muted small">${e(r.d)}</p>
 <div class="row2"><div><label>Sets</label><input type="number" min="1" max="6" value="${r.sets}" data-sets></div><div><label>Reps</label><input type="number" min="1" max="30" value="${r.reps}" data-reps></div></div>
@@ -867,7 +867,7 @@ ${on ? `<form data-form="pin-change"><h3>Change PIN</h3>${pinInput('pcur', 'Curr
     $('#sCount').textContent = Math.max(0, Math.ceil(st.left)); bar.style.strokeDasharray = (Math.min(1, st.spent / st.total) * 339.3) + ' 400'; raf = requestAnimationFrame(loop); }
   function finish(ok) {
     cancelAnimationFrame(raf); const spent = Math.round(st.spent), name = st.r.n; st = null; S.hidden = true;
-    if (ok) { confetti(); tone([523, 659, 784, 1046], .15, .3); toast('Session complete. Great work!'); D.exercise.push({ name, seconds: Math.max(10, Math.min(7200, spent)), date: ymd(today0()) }); save(); setTimeout(() => { if (routeName === 'exercise' || routeName === 'dashboard') render(); }, 2600); }
+    if (ok || spent >= 10) { if (ok) { confetti(); tone([523, 659, 784, 1046], .15, .3); } toast(ok ? 'Session complete. Great work!' : 'Session saved. Well done!'); D.exercise.push({ name, seconds: Math.max(10, Math.min(7200, spent)), date: ymd(today0()) }); save(); setTimeout(() => { if (routeName === 'exercise' || routeName === 'dashboard') render(); }, 2600); }
   }
   $('#sPause').addEventListener('click', ev => { if (!st) return; st.paused = !st.paused; ev.target.textContent = st.paused ? 'Resume' : 'Pause'; });
   $('#sStop').addEventListener('click', () => { if (st) finish(false); });
