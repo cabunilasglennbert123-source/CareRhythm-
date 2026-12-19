@@ -36,6 +36,12 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init CareRhythm com.carerhythm.app --web-dir=www
           npx cap add android
+
+      - name: Add alarm sounds and permissions
+        run: |
+          mkdir -p resources
+          cp alarm_*.wav resources/
+          node setup-android.js
           npx cap sync android
 
       - name: Build APK
